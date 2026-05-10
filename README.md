@@ -1,111 +1,73 @@
-# Unnamed Roguelite — Core Rules
+# React + TypeScript + Vite
 
-## Components
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-- 1d6
-- 10 Conviction (token pool)
-- Main deck
-- Item pools (by level)
-- Potion pools (by level)
+Currently, two official plugins are available:
 
----
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Setup
+## React Compiler
 
-Build the starting deck: **10 cards** with a **Level 1 Boss at the bottom**.  
-Set out item and potion pools by level.  
-Start with **1d6** and **10 Conviction**.  
-The deck is **never shuffled**.
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
----
+## Expanding the ESLint configuration
 
-## The Deck
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-The deck is an ordered structure. Cards are added to specific positions:
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-- **Top** — resolved immediately or very soon
-- **Random location** — unknown timing
-- **Bottom** — resolved last, after everything above it
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-Cards added to the bottom accumulate below the current Boss, deepening the dungeon.
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
 
-### Escalation
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-Escalation is handled by card effects. Cards define what gets added to the deck, at what position, and under what conditions.
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
----
-
-## Turn Structure
-
-1. **Flip** the top card of the main deck.
-2. *(Optional)* **Spend Conviction** — each 1 spent adds +1 to your roll.
-3. **Roll** your die.
-4. *(Optional)* **Spend Conviction** — each 1 spent rerolls your die. *(Less effective than pre-roll spending.)*
-5. **Resolve** the card based on your result.
-
-If you have more than one die, the item that granted it will tell you how to use them.
-
----
-
-## Conviction
-
-Conviction is your only resource. It is spent to boost rolls and fuels card effects.
-
-- **If Conviction reaches 0, you lose.**
-
----
-
-## Cards
-
-Cards define their own bands and effects. Bands vary by card — not all cards use the same ranges.
-
-Each result in a band will show icons indicating what happens. Icons may appear in multiples.
-
-Some cards have **unknown bands**. Some cards have **unknown results**.
-
-### Card Types
-
-| Type | Description |
-|------|-------------|
-| Enemy | Must be overcome or it persists |
-| Boss | Win condition — defeat 3 to win |
-| Chest | Grants items or potions |
-| Event | Situational effects |
-| *(more)* | Defined by card text |
-
----
-
-## Items
-
-Items are gained from item pools, drawn by level.  
-Items are either **passive** (always active) or **activated** (used on demand).  
-Items can become **exhausted** or **broken** as defined by their card text.
-
----
-
-## Potions
-
-Potions are gained from potion pools, drawn by level and valence:
-
-- **Gain a potion** — draw from any potion pool of the specified level.
-- **Gain a positive potion** — draw only from potions with a positive effect.
-
-Potions are **unidentified** until used.  
-Each run, potion icons are **shuffled** — the same icon may mean something different each run.  
-Once a potion is used, its icon is **identified** for the rest of that run.  
-Potions are used **on demand**.
-
----
-
-## Winning and Losing
-
-**Win:** Defeat 3 Bosses.  
-**Lose:** Conviction reaches 0.
-
----
-
-## Design Notes *(remove before publish)*
-
-- Text on cards is the rule. If a card contradicts this document, the card wins.
-- Item and potion effects operate on three axes: Conviction economy, dice manipulation, deck manipulation.
-- Boss pacing is handled by the deck — certain cards shuffle Bosses or other card types in.
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
